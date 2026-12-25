@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Learning Space — panel ucznia</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="English Learning Space">
+      <span class="brand-mark">e<span>✦</span></span>
+      <span><strong>Learning</strong><small>LEARNING SPACE</small></span>
+    </a>
+    <nav class="navigation" aria-label="Główna nawigacja">
+      <button class="nav-link active" data-view="dashboard"><span class="nav-icon">⌂</span>Pulpit</button>
+      <button class="nav-link" data-view="program"><span class="nav-icon">▤</span>Postępy</button>
+      <button class="nav-link" data-view="overview"><span class="nav-icon">▧</span>Opis programu</button>
+      <button class="nav-link" data-view="lessons"><span class="nav-icon">▣</span>Lekcje</button>
+      <button class="nav-link" data-view="reviews"><span class="nav-icon">↻</span>Powtórki <span id="navReviews" class="nav-count">0</span></button>
+      <button class="nav-link" data-view="errors"><span class="nav-icon">◇</span>Moje błędy</button>
+      <button class="nav-link" data-view="start"><span class="nav-icon">ⓘ</span>Jak zacząć</button>
+    </nav>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb">Twoja przestrzeń <span>/</span> <strong id="breadcrumbCurrent">Pulpit</strong></div>
+      <div class="top-actions">
+        <span class="file-status"><i></i><span id="notice" role="status"></span></span>
+        <label class="program-switch-label" for="programSelector">Program</label>
+        <select id="programSelector" class="program-switch" hidden disabled aria-label="Wybierz program nauki"></select>
+        <details class="toolbar-menu actions-menu">
+          <summary class="btn primary" title="Wczytaj plik STATE lub dane DEMO" aria-label="Akcje plików">Pliki <span aria-hidden="true">…</span></summary>
+          <div class="toolbar-popover">
+            <label class="btn secondary">Wczytaj STATE<input id="file" type="file" accept=".json,application/json" hidden></label>
+            <label class="btn secondary">Wczytaj PROFILE<input id="profileFile" type="file" accept=".json,application/json" hidden></label>
+            <button id="chooseFolder" class="btn secondary" type="button">Wczytaj folder repozytorium</button>
+            <input id="folderInput" type="file" webkitdirectory directory multiple hidden>
+            <div class="source-fields">
+              <label for="githubRepoInput">Repozytorium danych ucznia</label>
+              <input id="githubRepoInput" type="text" placeholder="właściciel/learning-data-uczeń" autocomplete="off">
+              <label for="githubBranchInput">Branch</label>
+              <input id="githubBranchInput" type="text" value="main" autocomplete="off">
+              <label for="githubTokenInput">Token (tylko dla prywatnego repo)</label>
+              <input id="githubTokenInput" type="password" placeholder="Wklej token z dostępem tylko do odczytu" autocomplete="off">
+              <button id="loadGitHub" class="btn secondary" type="button">Pobierz PROFILE i STATE z GitHub</button>
+              <p class="source-help">Token jest używany tylko podczas pobierania i nie jest zapisywany. Dla repozytorium publicznego pozostaw pole puste.</p>
+            </div>
+            <label class="btn secondary">Wczytaj PROGRAM.md<input id="programFile" type="file" accept=".md,.markdown,text/markdown,text/plain" hidden></label>
+            <button id="demo" class="btn secondary" type="button">Wczytaj DEMO</button>
+            <button id="export" class="btn secondary" disabled>Eksportuj JSON</button>
+          </div>
+        </details>
+        <details class="toolbar-menu preferences-menu">
+          <summary class="btn secondary" aria-label="Preferencje" title="Preferencje">⚙ <span>Preferencje</span></summary>
+          <div class="toolbar-popover">
+            <div class="toolbar-section-label">Kolorystyka</div>
+            <div class="palette-options" role="group" aria-label="Paleta kolorów">
+              <button type="button" class="palette-choice" data-palette="violet"><span class="palette-swatch violet"></span>Fioletowa</button>
+              <button type="button" class="palette-choice" data-palette="blue"><span class="palette-swatch blue"></span>Niebieska</button>
+              <button type="button" class="palette-choice" data-palette="teal"><span class="palette-swatch teal"></span>Turkusowa</button>
+              <button type="button" class="palette-choice" data-palette="rose"><span class="palette-swatch rose"></span>Różowa</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main>
+      <div class="dashboard-summary" id="dashboardSummary">
+      <section class="learner-banner" aria-live="polite">
+        <div class="learner-identity">
+          <div class="eyebrow">DANE WCZYTANEGO UCZNIA</div>
+          <h1 id="learnerName">Nie wczytano danych ucznia</h1>
+          <p><span class="identity-label">REALIZOWANY PROGRAM</span><strong id="learnerProgram">—</strong></p>
+          <small id="learnerSubject" class="learner-subject">Wczytaj plik STATE.json, aby zobaczyć, czyje postępy przeglądasz.</small>
+        </div>
+        <div class="learner-badge" aria-hidden="true">📘</div>
+      </section>
+
+      <section class="overview-heading"><div><div class="eyebrow">TWÓJ POSTĘP</div><h2>Wszystko w jednym miejscu</h2></div><small id="updatedAt"> </small></section>
+      <section class="stats">
+        <article class="stat-card stat-purple"><div class="stat-top"><small>Realizacja programu</small><span class="stat-icon">✦</span></div><b id="progressStat">—</b><div class="progress"><span id="overallProgress" style="width:0%"></span></div><div id="progressBreakdown" class="progress-breakdown"><span>— zrealizowano</span><span>— pozostało</span></div><small id="progressCaption">Postęp w programie</small></article>
+        <article class="stat-card stat-blue"><div class="stat-top"><small>Ukończone lekcje</small><span class="stat-icon">▣</span></div><b id="lessonsCount">0</b><small>zapisanych sesji nauki</small></article>
+        <article class="stat-card stat-orange"><div class="stat-top"><small>Powtórki</small><span class="stat-icon">▤</span></div><b id="reviewsCount">0</b><small>zaplanowanych do wykonania</small></article>
+        <article class="stat-card stat-green"><div class="stat-top"><small>Opanowane tematy</small><span class="stat-icon">🏆</span></div><b id="mastered">0</b><small>potwierdzonych umiejętności</small></article>
+      </section>
+
+      <section class="program-strip">
+        <div><div class="eyebrow">AKTUALNY PROGRAM</div><h2 id="programName">—</h2><p id="programDescription">Wczytaj dane ucznia, aby zobaczyć szczegóły programu.</p><small id="programId" class="technical"></small></div>
+        <span id="programStatus" class="status">—</span>
+      </section>
+      </div>
+
+      
+      <section class="view active" id="view-dashboard">
+        <div class="dashboard-grid">
+          <article class="panel next-panel">
+            <div class="section-heading"><div><div class="eyebrow">CO DALEJ?</div><h2>Następny krok</h2></div><span class="panel-emoji">🧭</span></div>
+            <span class="tag" id="nextType">REKOMENDACJA</span>
+            <p id="plan" class="plan-text">Brak zapisanej rekomendacji.</p>
+            <p id="planDetails" class="muted"></p>
+            <div class="panel-foot"><span>Rekomendacja na podstawie stanu programu</span><span class="arrow">→</span></div>
+          </article>
+          <article class="panel quick-panel">
+            <div class="section-heading"><div><div class="eyebrow">TWOJA NAUKA</div><h2>Obszary programu</h2></div><span class="panel-emoji">🧩</span></div>
+            <div id="topicPreview" class="topic-preview"><p class="empty">Wczytaj dane, aby zobaczyć postęp.</p></div>
+            <button class="text-link" data-go="program">Zobacz cały program <span>→</span></button>
+          </article>
+        </div>
+        <article class="panel mini-history"><div class="section-heading"><div><div class="eyebrow">OSTATNIA AKTYWNOŚĆ</div><h2>Ostatnie lekcje</h2></div><button class="text-link" data-go="lessons">Zobacz historię →</button></div><div id="recentLessons" class="list"><p class="empty">Brak zapisanych lekcji.</p></div></article>
+      </section>
+
+      <section class="view" id="view-program">
+        <div class="view-heading"><div><div class="eyebrow">MAPA PROGRAMU</div><h2>Tematy i kompetencje</h2><p>Śledź postęp w poszczególnych obszarach nauki.</p></div></div>
+        <div class="content-grid"><article class="panel"><div class="section-heading"><h2>Obszary programu</h2></div><div id="topics" class="list"><p class="empty">Brak danych.</p></div></article>
+        <article class="panel"><div class="section-heading"><h2>Kompetencje</h2></div><div id="competencies" class="list"><p class="empty">Brak danych.</p></div></article></div>
+      </section>
+
+
+      <section class="view" id="view-overview">
+        <div class="view-heading"><div><div class="eyebrow">WIEDZA O PROGRAMIE</div><h2 id="overviewTitle">Opis programu nauki</h2><p id="programSourceStatus">Program zawiera cele, zakres materiału, organizację lekcji i informacje egzaminacyjne.</p></div><div class="font-controls content-font-controls" role="group" aria-label="Rozmiar tekstu głównej treści"><button type="button" id="fontDown" aria-label="Zmniejsz tekst głównej treści">A−</button><button type="button" id="fontReset" aria-label="Domyślny rozmiar tekstu głównej treści">A</button><button type="button" id="fontUp" aria-label="Powiększ tekst głównej treści">A+</button></div></div>
+        <div class="program-tabs" role="tablist" aria-label="Sekcje opisu programu">
+          <button class="program-tab active" data-program-tab="goals">Cele i organizacja</button>
+          <button class="program-tab" data-program-tab="map">Mapa nauki</button>
+          <button class="program-tab" data-program-tab="learning">Metodyka i postępy</button>
+          <button class="program-tab" data-program-tab="exam">Egzamin ósmoklasisty</button>
+          <button class="program-tab" data-program-tab="extra">Pozostałe informacje</button>
+        </div>
+        <article class="panel program-document">
+          <div id="programContent"><div class="program-empty"><span>📘</span><h3>Wczytaj dokument PROGRAM.md</h3><p>Użyj przycisku „Wczytaj PROGRAM.md” w górnym pasku. Jeśli dashboard jest uruchomiony przez serwer WWW, spróbuje też pobrać dokument automatycznie po wczytaniu STATE.</p></div></div>
+        </article>
+        <p class="program-note">To jest opis założeń i zakresu programu. Szczegółowe scenariusze lekcji oraz pełne materiały teoretyczne powinny być przechowywane w osobnych plikach biblioteki lekcji — dashboard nie będzie ich dopowiadał, jeśli nie ma ich w repozytorium.</p>
+      </section>
+
+      <section class="view" id="view-lessons">
+        <div class="view-heading"><div><div class="eyebrow">TWOJA HISTORIA</div><h2>Lekcje i sprawdziany</h2><p>Przegląd zrealizowanych sesji oraz wyników.</p></div></div>
+        <div class="content-grid"><article class="panel"><div class="section-heading"><h2>Historia lekcji</h2></div><div id="history" class="list"><p class="empty">Brak zapisanych lekcji.</p></div></article>
+        <article class="panel"><div class="section-heading"><h2>Testy i oceny</h2></div><div id="assessments" class="list"><p class="empty">Brak danych.</p></div><div class="average-box"><small>Średni wynik lekcji</small><b id="average">—</b></div></article></div>
+      </section>
+
+      <section class="view" id="view-reviews">
+        <div class="view-heading"><div><div class="eyebrow">UTRWALANIE WIEDZY</div><h2>Zaplanowane powtórki</h2><p id="reviewSummary">Powtórki pomagają utrwalić materiał.</p></div></div>
+        <article class="panel"><div id="reviews" class="list"><p class="empty">Brak zaplanowanych powtórek.</p></div></article>
+      </section>
+
+      <section class="view" id="view-errors">
+        <div class="view-heading"><div><div class="eyebrow">OBSZARY DO POPRAWY</div><h2>Moje błędy</h2><p>Rzeczy, do których warto wrócić podczas kolejnych lekcji.</p></div></div>
+        <article class="panel"><div id="errors" class="list"><p class="empty">Brak zarejestrowanych błędów.</p></div></article>
+      </section>
+
+      <section class="view" id="view-start">
+        <div class="view-heading"><div><div class="eyebrow">PIERWSZE URUCHOMIENIE</div><h2>Jak zacząć korzystać z systemu?</h2><p>Skonfiguruj dostęp raz, a potem kontynuuj naukę w kolejnych rozmowach ChatGPT.</p></div></div>
+        <div class="start-callout"><strong>Najważniejsza zasada</strong><p>ChatGPT prowadzi diagnozę i lekcje oraz aktualizuje postępy. Dashboard odczytuje PROFILE.json i osobne pliki STATE.json z folderu lokalnego lub repozytorium GitHub. Nie zapisuje postępów.</p></div>
+        <article class="panel start-final"><h3>Tworzysz repozytorium nowego ucznia?</h3><p>Nie musisz ręcznie zakładać struktury plików. Utwórz puste prywatne repozytorium na GitHub, a następnie użyj przygotowanego promptu, który skopiuje szablony i spersonalizuje profil oraz pusty STATE.</p><p><a href="https://github.com/andrzej-org/learning-platform/blob/main/templates/student-repository/CREATE_STUDENT_REPO_PROMPT.md" target="_blank" rel="noopener">Otwórz prompt tworzący repozytorium ucznia →</a></p><p><a href="https://github.com/andrzej-org/learning-platform/tree/main/templates/student-repository" target="_blank" rel="noopener">Zobacz wszystkie pliki szablonu →</a></p><p class="start-note">Repozytorium GitHub trzeba utworzyć wcześniej. Automatyczne dodanie plików wymaga prawa zapisu; bez niego ChatGPT przygotuje pliki do ręcznego dodania.</p><p class="start-note">Repozytorium GitHub trzeba utworzyć wcześniej. Automatyczne dodanie plików wymaga prawa zapisu; bez niego ChatGPT przygotuje pliki do ręcznego dodania.</p></article>
+        <div class="start-steps">
+          <article class="panel start-step"><span class="start-number">1</span><div><h3>Przygotuj repozytoria GitHub</h3><p>Potrzebujesz wspólnego repozytorium <code>learning-platform</code> i osobnego, prywatnego repozytorium danych każdego ucznia, np. <code>learning-data-<uczen></code>.</p><ul><li>Konto GitHub ucznia: <b>Read</b> do repozytorium platformy.</li><li>Konto ucznia: <b>Write</b> do własnego repozytorium danych, jeśli ma samodzielnie zapisywać stan.</li><li>Nie udostępniaj repozytoriów danych innych uczniów.</li></ul></div></article>
+          <article class="panel start-step"><span class="start-number">2</span><div><h3>Połącz GitHub z ChatGPT</h3><p>W ChatGPT otwórz <b>Ustawienia → Wtyczki / Plugins</b>, wybierz GitHub, zaloguj się i autoryzuj dostęp. W konfiguracji GitHub wybierz wyłącznie repozytorium platformy oraz repozytorium danego ucznia.</p><p class="start-note">Połączenie trzeba wykonać na każdym koncie ChatGPT osobno. Dostępność i nazwy ustawień mogą zależeć od planu oraz interfejsu.</p></div></article>
+          <article class="panel start-step"><span class="start-number">3</span><div><h3>Sprawdź możliwość zapisu</h3><p>Oficjalna integracja GitHub w standardowym ChatGPT może działać tylko do odczytu. Jeśli ChatGPT nie ma jawnej operacji zapisu, po lekcji pobierz przygotowany STATE.json i zapisz go na GitHub przez osobę z uprawnieniem Write. Nie zakładaj, że samo połączenie oznacza możliwość commitowania.</p></div></article>
+          <article class="panel start-step"><span class="start-number">4</span><div class="start-step-content"><div class="prompt-heading"><div><h3>Rozpocznij nową rozmowę</h3><p>Wpisz imię ucznia — nazwa repozytorium w prompcie uzupełni się automatycznie.</p><label class="student-name-label" for="studentNameInput">Identyfikator ucznia</label><input id="studentNameInput" class="student-name-input" type="text" autocomplete="off" placeholder="np. uczen-01"><small id="studentRepoPreview" class="student-repo-preview">W prompcie: andrzej-org/learning-data-NAZWA</small><p class="voice-mode-note">Voice nie uruchamia się automatycznie na podstawie promptu. Uczeń może włączyć go przed wklejeniem promptu albo później, ikoną Voice w tym samym czacie.</p></div><button class="copy-prompt-btn" type="button" data-copy-target="startPromptText"><span aria-hidden="true">⧉</span> Kopiuj prompt</button></div><pre id="startPromptText" class="start-prompt">Rozpocznij naukę zgodnie z Learning Platform.
+
+Repozytorium platformy: andrzej-org/learning-platform
+Repozytorium danych ucznia: andrzej-org/learning-data-NAZWA
+
+KROK 1 — ODCZYT DANYCH UCZNIA
+Odczytaj z domyślnej gałęzi repozytorium ucznia PROFILE.json, CHATGPT_SETUP.md, README.md i właściwy STATE.json. Ustal learnerId, displayName, aktywny program, platform.repository oraz platform.version. Jeśli PROFILE.json nie istnieje, zatrzymaj się i wskaż prompt CREATE_STUDENT_REPO_PROMPT.md do utworzenia profilu. Nie rozpoczynaj diagnozy bez profilu i STATE.
+
+KROK 2 — SPRAWDZENIE NAJNOWSZEGO WYDANIA
+Sprawdź w GitHub repozytorium andrzej-org/learning-platform listę Releases i ustal najnowsze opublikowane wydanie stabilne: pomiń drafty i prerelease, porównuj tagi semver vMAJOR.MINOR.PATCH. Nie opieraj się na main ani develop. Zapisz tag i numer wersji najnowszego wydania.
+
+KROK 3 — WYBÓR WERSJI DLA TEGO UCZNIA
+Jeżeli PROFILE.json już istnieje, jego platform.version jest wersją przypiętą. Domyślnie pracuj na tej wersji, nawet jeśli pojawiło się nowsze wydanie.
+Jeśli najnowsze stabilne wydanie jest nowsze niż wersja przypięta, poinformuj ucznia: podaj obie wersje i krótko zapytaj, czy chce teraz przejść na nowszą wersję. Nie zmieniaj wersji ani nie pobieraj materiałów z nowszego taga, dopóki uczeń wyraźnie nie potwierdzi.
+Jeśli uczeń odmówi lub odłoży decyzję, pozostań na wersji z PROFILE.platform.version. Jeśli potwierdzi aktualizację, zaktualizuj PROFILE.platform.version do najnowszej wersji (oraz CHATGPT_SETUP.md, jeśli zawiera numer wersji), zapisz zmianę tylko przy potwierdzonym dostępie do zapisu, a następnie używaj nowego taga. Nie zmieniaj wersji programu ani STATE.programVersion / STATE.curriculum.version, chyba że osobno zmieniła się wersja programu.
+Jeśli nie możesz sprawdzić listy Releases, nie zgaduj. Poinformuj o tym i pracuj na wersji przypiętej w PROFILE, o ile jej tag istnieje i jest dostępny.
+
+KROK 4 — POBRANIE MATERIAŁÓW
+Użyj dokładnie repozytorium wskazanego przez PROFILE.platform.repository oraz wybranego taga v + numer platform.version. Wszystkie pliki silnika, programów, schematów i materiałów platformy pobieraj z tego samego taga. Nie pobieraj ich z main, develop ani z domyślnej gałęzi. Nie mieszaj plików z różnych wersji.
+Z wybranego taga odczytaj co najmniej:
+- engine/PROGRAM_ENGINE.md
+- engine/SESSION_PROMPT.md
+- subjects/english/catalog.json
+- PROGRAM.md i SESSION_PROMPT.md wybranego programu, zgodnie ze ścieżką z katalogu
+- schemas/STATE_SCHEMA.md
+Odczytaj też dodatkowe pliki wskazane przez program i instrukcje. Nie wymagaj plików, których katalog ani instrukcje nie deklarują. Wersja platformy i wersja programu są niezależne: wersję programu porównuj z katalogiem programu oraz STATE.programVersion / STATE.curriculum.version.
+
+KROK 5 — WALIDACJA
+Potwierdź, że odczytałeś wszystkie wymagane pliki, tag i stan ucznia. Sprawdź zgodność learnerId między PROFILE i STATE oraz zgodność repozytorium platformy. Nie zgaduj zawartości. Jeśli nie możesz odczytać któregoś repozytorium, taga lub pliku, powiedz dokładnie czego brakuje i zatrzymaj się przed diagnozą.
+
+KROK 6 — NAUKA
+Traktuj STATE.json jako jedyne źródło prawdy o postępach. Jeśli diagnoza ma status not_started, rozpocznij od diagnozy. Nie pomijaj jej i nie zakładaj poziomu na podstawie wcześniejszych rozmów. Prowadź diagnozę etapami, zadawaj jedno pytanie naraz i zapisuj wyłącznie rzeczywiste odpowiedzi oraz obserwacje.
+Po diagnozie omów wyniki i ustal plan. W kolejnych sesjach sam wybieraj następną lekcję na podstawie programu, diagnozy, błędów i zaplanowanych powtórek. Dobieraj tryb do celu lekcji: głosowy, tekstowy lub mieszany. W trybie głosowym pokazuj na ekranie treść aktualnego ćwiczenia; zadania wymagające wpisania odpowiedzi wykonuj tekstowo. Jeśli Voice nie jest aktywny, poproś ucznia o jego uruchomienie — nie twierdź, że możesz włączyć go samodzielnie.
+
+KROK 7 — ZAPIS POSTĘPÓW
+Po każdej sesji przygotuj aktualizację właściwego STATE.json, zachowując całą historię. Zapisz ją w GitHub tylko wtedy, gdy masz dostępną operację zapisu i otrzymasz potwierdzenie. Bezpośrednio przed zapisem pobierz najnowszy plik i jego SHA. Po zapisie ponownie odczytaj plik i zweryfikuj zmianę. Jeśli zapis jest niedostępny lub nie można go potwierdzić, powiedz jednoznacznie, że repozytorium nie zostało zaktualizowane, i przedstaw kompletny JSON do ręcznego zapisu.
+
+Najpierw wykonaj kroki 1–5. Przed rozpoczęciem nauki przedstaw krótkie potwierdzenie źródeł i wersji. Jeśli dostępna jest nowsza wersja, najpierw zaczekaj na decyzję ucznia.</pre><p class="copy-status" role="status" aria-live="polite"></p></div></article>
+          <article class="panel start-step"><span class="start-number">5</span><div><h3>Przejdź diagnozę i rozpocznij naukę</h3><p>Diagnoza może potrwać kilka krótkich sesji. Po jej zakończeniu ChatGPT omówi wyniki, ustali priorytety, a następnie będzie dobierał lekcje i powtórki. Nie wpisuj do stanu przykładowych ani domniemanych wyników.</p></div></article>
+          <article class="panel start-step"><span class="start-number">6</span><div><h3>Zapisz stan po każdej sesji</h3><p>Sprawdź, czy aktualizacja STATE.json została rzeczywiście zapisana. Jeśli nie — pobierz plik przygotowany przez ChatGPT i zastąp nim odpowiedni plik w repozytorium ucznia. Nie edytuj jednego STATE jednocześnie w dwóch rozmowach.</p></div></article>
+          <article class="panel start-step"><span class="start-number">7</span><div><h3>Wczytaj postępy do dashboardu</h3><p>Wczytaj <b>PROFILE.json</b>, a następnie wybierz folder repozytorium ucznia albo pobierz STATE z GitHub. Dashboard automatycznie odczyta wszystkie aktywne pliki wskazane w <code>PROFILE.programs[].statePath</code>. Programy przełączysz z listy u góry. Po kolejnych lekcjach ponownie wczytaj folder lub dane z GitHub. Dashboard nie zapisuje postępów.</p></div></article>
+        </div>
+        <article class="panel start-final"><div class="prompt-heading"><div><h3>Prompt do kontynuacji</h3><p>W kolejnej nowej rozmowie możesz użyć krótszego polecenia:</p></div><button class="copy-prompt-btn" type="button" data-copy-target="continuePromptText"><span aria-hidden="true">⧉</span> Kopiuj prompt</button></div><pre id="continuePromptText" class="start-prompt">Kontynuuj naukę zgodnie z Learning Platform.
+
+Repozytorium platformy: andrzej-org/learning-platform
+Repozytorium danych ucznia: andrzej-org/learning-data-NAZWA
+
+Odczytaj najnowszy PROFILE.json, program i STATE.json z repozytorium ucznia oraz materiały platformy z wersji przypiętej w PROFILE.json. Sprawdź zaległe powtórki, błędy i postępy, a następnie wybierz następną lekcję. Po sesji przygotuj aktualizację STATE.json, zachowując historię i zapisując tylko faktyczne wyniki.</pre><p class="copy-status" role="status" aria-live="polite"></p><p><a href="https://github.com/andrzej-org/learning-platform/blob/main/docs/START_HERE.md" target="_blank" rel="noopener">Otwórz pełną instrukcję uruchomienia na GitHub →</a></p></article>
+      </section>
+
+      <footer>Dashboard wyłącznie wizualizuje dane z STATE.json. Lekcje, ocenianie i decyzje dydaktyczne prowadzi ChatGPT.</footer>
+    </main>
+  </div>
+  <script src="../dashboard/core/dashboard-core.js"></script>
+  <script src="program-data.js"></script>
+  <script src="polish-program-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
