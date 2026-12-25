@@ -185,6 +185,7 @@ async function render(){
 }
 function load(x,source){
  state=valid(x);
+ window.dispatchEvent(new CustomEvent("learning-state-loaded",{detail:state}));
  ensureProgramLoaded();
  render().catch(err=>show("Nie udało się wyświetlić danych: "+err.message,"error"));
  show("Wczytano "+source+".","success");
@@ -255,7 +256,7 @@ async function loadProgramCollection(reader,source){
 }
 function activateProgram(key){
  const entry=programStates.get(key);if(!entry)return;
- state=entry.state;programMarkdown=null;ensureProgramLoaded();
+ state=entry.state;window.dispatchEvent(new CustomEvent("learning-state-loaded",{detail:state}));programMarkdown=null;ensureProgramLoaded();
  render().catch(err=>show("Nie udało się wyświetlić danych: "+err.message,"error"));
  const selector=$("programSelector");if(selector)selector.value=key;
 }
