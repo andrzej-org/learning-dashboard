@@ -33,13 +33,16 @@ if(dashboard&&!document.getElementById("diagnosticSummary")){
 function render(state){
  if(!state)return;
  const d=state.diagnostic||{};
+ const sectionLabels={vocabulary:"Słownictwo",reading:"Czytanie",languageFunctions:"Funkcje językowe",grammar:"Gramatyka",writing:"Pisanie"};
+ const sectionAreas=d.summary?.completedSections&&typeof d.summary.completedSections==="object"?Object.entries(d.summary.completedSections).map(([id,value])=>({areaId:id,name:sectionLabels[id]||label(id),status:value?.status==="incomplete"?"in_progress":(value?.status||"completed"),score:value?.score,maxScore:value?.maxScore,note:value?.note||value?.source||null})): [];
  const storedAreas=arr(d.coverage?.areas||d.areas);
  const profileAreas=!storedAreas.length&&d.profiles&&typeof d.profiles==="object"?Object.entries(d.profiles).map(([id,value])=>({areaId:id,name:id.replace(/([A-Z])/g," $1").replace(/^./,c=>c.toUpperCase()),status:value===null||value===undefined?"not_assessed":(typeof value==="string"?value:(value.status||"assessed")),note:typeof value==="object"&&value?value.note||value.summary:null,score:typeof value==="object"&&value?value.score:null})): [];
- const areas=storedAreas.length?storedAreas:profileAreas;
+ const areas=storedAreas.length?storedAreas:(sectionAreas.length?sectionAreas:profileAreas);
  const completed=d.coverage?.completedAreas!==null&&d.coverage?.completedAreas!==undefined&&Number.isFinite(Number(d.coverage.completedAreas))?Number(d.coverage.completedAreas):areas.filter(a=>["completed","complete","assessed"].includes(String(a.status||"").toLowerCase())).length;
  const total=d.coverage?.totalAreas!==null&&d.coverage?.totalAreas!==undefined&&Number.isFinite(Number(d.coverage.totalAreas))?Number(d.coverage.totalAreas):areas.length;
- const status=label(d.status||"brak danych");
- const dateValue=d.completedAt||d.startedAt||null;
+ const status=label(d.status||d.summary?.status||(d.summary?.completedSections?"in_progress":"brak danych"));
+ const dateValue=d.completedAt||d.startedAt||state.updatedAt||state.lessons?.find(x=>x.type==="diagnostic")?.date||null;
+ const summaryText=typeof d.summary==="string"?d.summary:(d.summary?.nextStep||d.summary?.note||null);
  const score=d.overallScore?.percentage??d.score?.percentage??d.percentage;
  const strengths=arr(d.strengths);
  const gaps=arr(d.gaps||d.difficulties||d.weaknesses);
@@ -49,13 +52,13 @@ function render(state){
  const summary=document.getElementById("diagnosticSummaryText");
  const dateNode=document.getElementById("diagnosticSummaryDate");
  if(title)title.textContent=d.status==="completed"?"Diagnoza zakończona":d.status==="in_progress"?"Diagnoza w trakcie":"Brak przeprowadzonej diagnozy";
- if(summary)summary.textContent=[total?("Obszary: "+completed+" z "+total):"Brak informacji o kompletności",score!==undefined&&score!==null?("Wynik: "+score+"%"):null,d.summary||null].filter(Boolean).join(" · ")||"Szczegóły pojawią się po zapisaniu diagnozy w STATE.json.";
+ if(summary)summary.textContent=[total?("Obszary: "+completed+" z "+total):"Brak informacji o kompletności",score!==undefined&&score!==null?("Wynik: "+score+"%"):null,summaryText].filter(Boolean).join(" · ")||"Szczegóły pojawią się po zapisaniu diagnozy w STATE.json.";
  if(dateNode)dateNode.textContent="Data: "+date(dateValue);
  const list=(items)=>items.length?'<ul class="diagnostic-list">'+items.map(x=>'<li>'+esc(typeof x==="string"?x:(x.name||x.title||x.description||x.note||JSON.stringify(x)))+'</li>').join("")+'</ul>':'<p class="diagnostic-muted">Brak zapisanych danych.</p>';
  const detail=document.getElementById("diagnosticDetails");if(!detail)return;
  const kpis='<div class="diagnostic-kpis"><div class="diagnostic-kpi"><b>'+esc(status)+'</b><small>Status</small></div><div class="diagnostic-kpi"><b>'+esc(date(dateValue))+'</b><small>Data diagnozy</small></div><div class="diagnostic-kpi"><b>'+(total?esc(completed+" / "+total):"—")+'</b><small>Ukończone obszary</small></div><div class="diagnostic-kpi"><b>'+(score!==undefined&&score!==null?esc(score+"%"):"—")+'</b><small>Wynik ogólny</small></div></div>';
  const areaHtml=areas.length?areas.map(a=>'<div class="diagnostic-area"><span><b>'+esc(a.name||a.title||a.areaId||"Obszar")+'</b>'+(a.note?'<br><small class="diagnostic-muted">'+esc(a.note)+'</small>':"")+'</span><span>'+esc(label(a.status||"bez statusu"))+(a.score!==undefined&&a.score!==null?" · "+esc(a.score):"")+'</span></div>').join(""):'<p class="diagnostic-muted">Brak szczegółowego podziału na obszary. Starsze pliki STATE mogą zawierać tylko status i krótkie podsumowanie.</p>';
- detail.innerHTML=kpis+'<div class="diagnostic-grid"><article class="diagnostic-card"><h3>Zakres i kompletność</h3><p class="diagnostic-muted">Rozpoczęcie: '+esc(date(d.startedAt))+' · Zakończenie: '+esc(date(d.completedAt))+'</p>'+areaHtml+'</article><article class="diagnostic-card"><h3>Podsumowanie</h3><p>'+(d.summary?esc(d.summary):'<span class="diagnostic-muted">Brak zapisanego podsumowania.</span>')+'</p></article><article class="diagnostic-card"><h3>Mocne strony</h3>'+list(strengths)+'</article><article class="diagnostic-card"><h3>Trudności i luki</h3>'+list(gaps)+'</article><article class="diagnostic-card"><h3>Zalecenia</h3>'+list(recommendations)+'</article><article class="diagnostic-card"><h3>Historia etapów diagnozy</h3>'+(history.length?'<ul class="diagnostic-list">'+history.map(h=>'<li><b>'+esc(h.name||h.title||h.stage||"Etap")+'</b> · '+esc(date(h.completedAt||h.date||h.startedAt))+(h.summary?" — "+esc(h.summary):"")+'</li>').join("")+'</ul>':'<p class="diagnostic-muted">Brak historii etapów.</p>')+'</article></div>';
+ detail.innerHTML=kpis+'<div class="diagnostic-grid"><article class="diagnostic-card"><h3>Zakres i kompletność</h3><p class="diagnostic-muted">Rozpoczęcie: '+esc(date(d.startedAt))+' · Zakończenie: '+esc(date(d.completedAt))+'</p>'+areaHtml+'</article><article class="diagnostic-card"><h3>Podsumowanie</h3><p>'+(summaryText?esc(summaryText):'<span class="diagnostic-muted">Brak zapisanego podsumowania.</span>')+'</p></article><article class="diagnostic-card"><h3>Mocne strony</h3>'+list(strengths)+'</article><article class="diagnostic-card"><h3>Trudności i luki</h3>'+list(gaps)+'</article><article class="diagnostic-card"><h3>Zalecenia</h3>'+list(recommendations)+'</article><article class="diagnostic-card"><h3>Historia etapów diagnozy</h3>'+(history.length?'<ul class="diagnostic-list">'+history.map(h=>'<li><b>'+esc(h.name||h.title||h.stage||"Etap")+'</b> · '+esc(date(h.completedAt||h.date||h.startedAt))+(h.summary?" — "+esc(h.summary):"")+'</li>').join("")+'</ul>':'<p class="diagnostic-muted">Brak historii etapów.</p>')+'</article></div>';
 }
 function hook(){
  const core=window.DashboardCore;
