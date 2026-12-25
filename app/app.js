@@ -204,7 +204,17 @@ function clearDashboard(){
   setList(id,"", "Wczytaj dane ucznia.");
  $("export").disabled=true;
 }
-function activePrograms(){return arr(profile?.programs).filter(p=>p&&p.status!=="inactive"&&p.statePath);}
+function activePrograms(){
+ return arr(profile?.programs)
+  .filter(p=>p&&p.status!=="inactive")
+  .map(p=>({
+   ...p,
+   // Backward compatibility: older PROFILE files did not declare statePath.
+   statePath:p.statePath||(p.subjectId&&p.programId
+    ? "subjects/"+encodeURIComponent(p.subjectId)+"/programs/"+encodeURIComponent(p.programId)+"/STATE.json"
+    : "")
+  }));
+}
 function programKey(p){return String(p.subjectId||"")+"/"+String(p.programId||"");}
 function programLabel(p,x){return (x.subjectName||p.subjectId||"") + " — " + (x.programName||x.programId||p.programId);}
 function updateProgramSelector(){
@@ -217,7 +227,9 @@ function updateProgramSelector(){
 }
 async function loadProgramCollection(reader,source){
  const configs=activePrograms();
- if(!configs.length)throw Error("PROFILE.json nie zawiera aktywnych programów z polem statePath.");
+ if(!configs.length)throw Error("PROFILE.json nie zawiera żadnego aktywnego programu. Sprawdź tablicę programs i status wpisów.");
+ const invalidConfigs=configs.filter(p=>!p.subjectId||!p.programId||!p.statePath);
+ if(invalidConfigs.length)throw Error("Nie można ustalić ścieżki STATE dla programu w PROFILE.json. Każdy aktywny wpis musi zawierać subjectId i programId; statePath jest opcjonalny i może zostać wyliczony ze standardowej struktury repozytorium.");
  const outcomes=await Promise.all(configs.map(async config=>{
   try{
    const raw=await reader(config.statePath);
@@ -274,8 +286,13 @@ async function githubReadFile(repository,path,branch,token){
  if(token)headers.Authorization="Bearer "+token;
  const response=await fetch(url,{headers});
  if(!response.ok){
-  if(response.status===404)throw Error("Nie znaleziono pliku lub brak dostępu (404).");
-  if(response.status===401||response.status===403)throw Error("GitHub odmówił dostępu. Sprawdź token, jego uprawnienia i limit API ("+response.status+").");
+  if(response.status===404){
+   const profileRequest=path==="PROFILE.json";
+   throw Error(profileRequest
+    ? 'GitHub zwrócił 404 podczas odczytu PROFILE.json. Sprawdź nazwę repozytorium, branch "'+branch+'" oraz czy token ma Contents: Read-only i dostęp do tego prywatnego repozytorium. GitHub celowo zwraca 404 także wtedy, gdy token nie ma dostępu.'
+    : 'GitHub zwrócił 404 dla pliku "'+path+'". Sprawdź, czy plik istnieje w repozytorium "'+repository+'" na branchu "'+branch+'". Jeśli repozytorium jest prywatne, sprawdź również dostęp tokena (Contents: Read-only).');
+  }
+  if(response.status===401||response.status===403)throw Error("GitHub odmówił dostępu podczas odczytu \""+path+"\" ("+response.status+"). Sprawdź, czy token nie wygasł, ma Repository permissions → Contents: Read-only, obejmuje to repozytorium oraz — jeśli organizacja tego wymaga — został zatwierdzony przez organizację.");
   throw Error("GitHub API zwróciło "+response.status+".");
  }
  return await response.text();
