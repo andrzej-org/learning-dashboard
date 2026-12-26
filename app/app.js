@@ -382,11 +382,12 @@ const studentNameInput=$("studentNameInput");
 const studentRepoPreview=$("studentRepoPreview");
 const startPrompt=$("startPromptText");
 const continuePrompt=$("continuePromptText");
+const fromZeroPrompt=$("fromZeroPromptText");
 const updateStudentPrompt=()=>{
  if(!studentNameInput)return;
  const slug=studentNameInput.value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
  const studentRepository="andrzej-org/"+(slug?"learning-data-"+slug:"learning-data-NAZWA");
- [startPrompt,continuePrompt].filter(Boolean).forEach(prompt=>{
+ [startPrompt,continuePrompt,fromZeroPrompt].filter(Boolean).forEach(prompt=>{
   prompt.textContent=prompt.textContent.replace(/andrzej-org\/learning-data-[^\s`]+/g,studentRepository);
  });
  if(studentRepoPreview)studentRepoPreview.textContent="Repozytorium ucznia: "+studentRepository;
