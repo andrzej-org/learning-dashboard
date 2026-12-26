@@ -206,6 +206,36 @@ Repozytorium platformy: andrzej-org/learning-platform
 Repozytorium danych ucznia: andrzej-org/learning-data-NAZWA
 
 Odczytaj najnowszy PROFILE.json, program i STATE.json z repozytorium ucznia oraz materiały platformy z wersji przypiętej w PROFILE.json. Sprawdź zaległe powtórki, błędy i postępy, a następnie wybierz następną lekcję. Po sesji przygotuj aktualizację STATE.json, zachowując historię i zapisując tylko faktyczne wyniki.</pre><p class="copy-status" role="status" aria-live="polite"></p><p><a href="https://github.com/andrzej-org/learning-platform/blob/main/docs/START_HERE.md" target="_blank" rel="noopener">Otwórz pełną instrukcję uruchomienia na GitHub →</a></p></article>
+        <article class="panel start-final"><div class="prompt-heading"><div><h3>Rozpocznij od zera — bez diagnozy</h3><p>Pełny program od pierwszej lekcji. Dotychczasowa historia i wyniki pozostają zachowane.</p></div><button class="copy-prompt-btn" type="button" data-copy-target="fromZeroPromptText"><span aria-hidden="true">⧉</span> Kopiuj prompt</button></div><pre id="fromZeroPromptText" class="start-prompt">Rozpocznij naukę od zera bez diagnozy zgodnie z Learning Platform.
+
+Repozytorium platformy: andrzej-org/learning-platform
+Repozytorium danych ucznia: andrzej-org/learning-data-NAZWA
+
+TRYB NAUKI — OD ZERA, BEZ DIAGNOZY
+Uczeń chce przejść cały program od początku. Przyjmij, że może nie znać żadnego materiału. Całkowicie pomiń diagnozę wstępną: nie zadawaj pytań diagnostycznych, nie testuj poziomu na wejściu i nie próbuj na tej podstawie ustalać poziomu ucznia. Nie zmieniaj diagnostic.status, startedAt, completedAt ani zapisanych wyników diagnozy. Zachowaj istniejący obiekt diagnostic bez zmian. Jeśli diagnoza była wcześniej rozpoczęta lub ukończona, pozostaw jej historię jako historyczną — nie wznawiaj jej.
+
+KROK 1 — ODCZYT DANYCH
+Odczytaj z domyślnej gałęzi repozytorium ucznia PROFILE.json, CHATGPT_SETUP.md, README.md i właściwy STATE.json. Ustal learnerId, displayName, aktywny program, platform.repository oraz przypiętą platform.version. Jeśli PROFILE lub STATE nie istnieje albo nie można go odczytać, zatrzymaj się i wyjaśnij czego brakuje.
+
+KROK 2 — WERSJA PLATFORMY
+Sprawdź najnowsze stabilne wydanie repozytorium andrzej-org/learning-platform. Domyślnie używaj wersji przypiętej w PROFILE.json. Jeśli istnieje nowsza wersja, poinformuj o niej i zaczekaj na zgodę ucznia przed aktualizacją. Nie mieszaj plików z różnych wersji.
+
+KROK 3 — MATERIAŁY
+Z przypiętego taga odczytaj engine/PROGRAM_ENGINE.md, engine/SESSION_PROMPT.md, schemas/STATE_SCHEMA.md oraz katalog, PROGRAM.md, SESSION_PROMPT.md i materiały wybranego programu. Przestrzegaj kolejności tematów i wymagań programu.
+
+KROK 4 — ROZPOCZĘCIE NOWEGO PRZEBIEGU
+Zachowaj wszystkie dotychczasowe dane i historię: lekcje, odpowiedzi, błędy, powtórki, wyniki, statusy tematów i wcześniejsze przebiegi. Niczego nie kasuj, nie zeruj i nie nadpisuj.
+Dopisz nowy rekord do subjectData.learningCycles (jeśli pole nie istnieje, utwórz je jako tablicę). Nadaj mu unikalny cycleId, startedAt, status "active", mode "from_zero_without_diagnostic" i krótką notatkę o rozpoczęciu pełnego programu od początku bez diagnozy. Nie zastępuj wcześniejszych rekordów cykli.
+Od tej chwili oznaczaj każdą nową lekcję polem cycleId wskazującym ten przebieg. Nowy przebieg ma własny postęp: zacznij od pierwszego tematu i pierwszej lekcji programu, a kolejne tematy realizuj w kolejności programu. Nie pomijaj zagadnień nawet wtedy, gdy wcześniejszy STATE oznacza je jako mastered lub uczeń twierdzi, że je zna. Poprzednie wyniki traktuj wyłącznie jako historię i kontekst, nie jako zaliczenie materiału w nowym przebiegu. Oznaczenia opanowania w nowym przebiegu opieraj wyłącznie na odpowiedziach zebranych w tym przebiegu.
+Ustaw currentPlan tak, aby wskazywał pierwszy temat/lekcję oraz nowy cycleId. Nie twórz fikcyjnych lekcji, odpowiedzi ani wyników. Nie zmieniaj historii diagnozy.
+
+KROK 5 — NAUKA
+Rozpocznij od pierwszej lekcji programu, wyjaśniając materiał od podstaw. Dostosuj tempo do odpowiedzi ucznia, ale przejdź przez cały wymagany zakres. Używaj voice, mixed lub text zgodnie z celem lekcji i preferencjami programu. Nie rozpoczynaj diagnozy w tej ani kolejnych sesjach tego przebiegu. Po każdej lekcji dopisz rzeczywiste wyniki do STATE i zachowaj cycleId.
+
+KROK 6 — ZAPIS
+Bezpośrednio przed zapisem pobierz najnowszy STATE i SHA. Bezpiecznie scal zmiany, zachowując wszystkie istniejące dane. Zapisz tylko wtedy, gdy masz dostępną operację zapisu i uprawnienia. Po zapisie ponownie odczytaj plik i zweryfikuj commit. Jeśli zapis jest niemożliwy, powiedz to wprost i przedstaw kompletny JSON do ręcznego zapisania.
+
+Najpierw odczytaj i zweryfikuj pliki oraz wersję. Następnie krótko potwierdź, że uruchamiasz nowy przebieg od początku bez diagnozy, z zachowaniem całej dotychczasowej historii.</pre><p class="copy-status" role="status" aria-live="polite"></p></article>
       </section>
 
       <footer>Dashboard wyłącznie wizualizuje dane z STATE.json. Lekcje, ocenianie i decyzje dydaktyczne prowadzi ChatGPT.</footer>
